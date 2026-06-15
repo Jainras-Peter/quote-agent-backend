@@ -22,6 +22,13 @@ async def get_last_action(conversation_id: str) -> ActionHistory | None:
     return ActionHistory.from_doc(doc) if doc else None
 
 
+async def get_action(action_id: str) -> ActionHistory | None:
+    """Get an action by action_id."""
+    db = get_database()
+    doc = await db[COLLECTION].find_one({"_id": action_id})
+    return ActionHistory.from_doc(doc) if doc else None
+
+
 async def update_action_status(action_id: str, status: str, execute_status: str | None = None, execute_summary: str | None = None) -> None:
     """Update action status (for approve/cancel flow — used later)."""
     db = get_database()

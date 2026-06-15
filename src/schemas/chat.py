@@ -13,8 +13,20 @@ class ChatRequest(BaseModel):
 
 class ApproveRequest(BaseModel):
     action_id: str
-    conversation_id: str
-    decision: str  # "approve" or "cancel"
+    conversation_id: str | None = None
+    conv_id: str | None = None
+    decision: str | None = None
+    user_msg: str | None = None
+
+    def get_conversation_id(self) -> str:
+        return self.conversation_id or self.conv_id or ""
+
+    def get_decision(self) -> str:
+        val = self.decision or self.user_msg or ""
+        val_lower = val.lower()
+        if "approve" in val_lower or "yes" in val_lower or val_lower == "approved":
+            return "approve"
+        return "cancel"
 
 
 # ── Response building blocks ──
@@ -40,3 +52,32 @@ class ChatResponse(BaseModel):
     # Only for pending (missing fields)
     missing_fields: list[str] | None = None
     current_state: dict | None = None
+
+
+# ── Approve / Done Schemas ──
+
+class ApproveResponse(BaseModel):
+    status: str  # "approved" or "cancelled"
+    conversation_id: str
+    action_id: str
+    message: str
+    command: dict | None = None
+
+
+class DoneRequest(BaseModel):
+    action_id: str
+    conversation_id: str | None = None
+    conv_id: str | None = None
+    execute_status: str  # "done" or "error"
+    execute_summary: str
+
+    def get_conversation_id(self) -> str:
+        return self.conversation_id or self.conv_id or ""
+
+
+class DoneResponse(BaseModel):
+    status: str  # "success"
+    conversation_id: str
+    action_id: str
+    message: str
+

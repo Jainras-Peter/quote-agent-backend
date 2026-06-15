@@ -1,4 +1,9 @@
-"""Tool registry — defines available operations and their required fields."""
+"""Tool registry — defines available operations, schemas and executors."""
+
+from src.agent.tools.add_charge import execute_add_charge
+from src.agent.tools.delete_charge import execute_delete_charge
+from src.agent.tools.add_leg import execute_add_leg
+from src.agent.tools.delete_leg import execute_delete_leg
 
 
 TOOL_REGISTRY = [
@@ -13,16 +18,15 @@ TOOL_REGISTRY = [
         "required_fields": ["charge_name", "leg", "ratecards"],
     },
     {
-        "name": "ADD_LOAD",
-        "description": "Add a load/equipment to the quote",
-        "required_fields": ["load_type", "quantity"],
+        "name": "ADD_LEG",
+        "description": "Add a leg to the quote",
+        "required_fields": ["leg"],
     },
     {
         "name": "DELETE_LEG",
         "description": "Delete a leg from the quote",
         "required_fields": ["leg"],
     },
-    
 ]
 
 
@@ -55,3 +59,18 @@ def get_tool_by_name(name: str) -> dict | None:
 def get_available_tool_names() -> list[str]:
     """Return list of available operation names."""
     return [t["name"] for t in TOOL_REGISTRY]
+
+
+def execute_tool(operation_name: str, instruction: dict) -> dict:
+    """Execute the corresponding tool and return the command structure."""
+    executors = {
+        "ADD_CHARGE": execute_add_charge,
+        "DELETE_CHARGE": execute_delete_charge,
+        "ADD_LEG": execute_add_leg,
+        "DELETE_LEG": execute_delete_leg,
+    }
+    op = operation_name.upper()
+    func = executors.get(op)
+    if not func:
+        raise ValueError(f"No executor found for operation: {operation_name}")
+    return func(instruction)
