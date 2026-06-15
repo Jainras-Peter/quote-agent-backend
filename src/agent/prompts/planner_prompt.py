@@ -108,7 +108,7 @@ You MUST respond with ONLY a valid JSON object (no markdown, no explanation, no 
     "ratecards": null
   }},
   "status": "Not_Done",
-  "assistant_message": "I couldn't find that operation. I can help with: ADD_CHARGE, DELETE_CHARGE, DELETE_LEG, ADD_LOAD, SUBMIT_QUOTE."
+  "assistant_message": "I couldn't find that operation. I can help with: ADD_CHARGE, DELETE_CHARGE, ADD_LEG, DELETE_LEG."
 }}
 
 ### For GENERAL messages (greetings, questions, out-of-scope):
