@@ -9,6 +9,7 @@ class ChatRequest(BaseModel):
     user_id: str
     message: str
     quote_id: str
+    model: Optional[str] = None
 
 
 class ApproveRequest(BaseModel):
@@ -35,8 +36,23 @@ class ActionPayload(BaseModel):
     operation: str
     charge_name: str | None = None
     amount: float | None = None
+    basis: str | None = None
     leg: str | None = None
     ratecards: str | None = None
+
+
+class MessageResponse(BaseModel):
+    role: str
+    content: str
+    action_id: str | None = None
+    action: ActionPayload | None = None
+    approvedState: str | None = None
+    executionStatus: str | None = None
+
+
+class ChatHistoryResponse(BaseModel):
+    status: str
+    messages: list[MessageResponse]
 
 
 class ChatResponse(BaseModel):

@@ -9,6 +9,7 @@ class GraphState(TypedDict, total=False):
     user_id: str
     quote_id: str
     user_message: str
+    model: Optional[str]
 
     # Phase 2: Context
     context: dict

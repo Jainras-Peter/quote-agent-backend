@@ -25,6 +25,14 @@ async def get_recent(conversation_id: str, limit: int = 5) -> list[Message]:
     return messages
 
 
+async def get_all_messages(conversation_id: str) -> list[Message]:
+    """Fetch all messages for a conversation, oldest first (chronological order)."""
+    db = get_database()
+    cursor = db[COLLECTION].find({"conversation_id": conversation_id}).sort("created_at", 1)
+    docs = await cursor.to_list(length=None)
+    return [Message.from_doc(doc) for doc in docs]
+
+
 async def get_message_count(conversation_id: str) -> int:
     """Return total message count for a conversation."""
     db = get_database()

@@ -8,6 +8,7 @@ class ActionInstruction(BaseModel):
     """Instruction payload for an approved action."""
     charge_name: str | None = None
     amount: float | None = None
+    basis: str | None = None
     leg: str | None = None
     ratecards: str | None = None
 
@@ -20,8 +21,8 @@ class ActionHistory(BaseModel):
     operation: str
     instruction: ActionInstruction
     approval_required: bool = True
-    status: Literal["waiting_for_approval", "pending", "completed", "cancelled"] = "waiting_for_approval"
-    execute_status: Literal["pending", "completed", "failed"] = "pending"
+    status: Literal["waiting_for_approval", "pending", "completed", "cancelled", "approved", "failed"] = "waiting_for_approval"
+    execute_status: Literal["pending", "completed", "failed", "done", "error"] = "pending"
     execute_summary: str | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 

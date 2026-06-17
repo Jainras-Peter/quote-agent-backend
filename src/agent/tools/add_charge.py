@@ -8,6 +8,7 @@ def execute_add_charge(instruction: dict) -> dict:
     payload = {
         "charge_name": instruction.get("charge_name"),
         "amount": instruction.get("amount"),
+        "basis": instruction.get("basis"),
         "leg": instruction.get("leg"),
         "ratecards": instruction.get("ratecards") or "All",
     }

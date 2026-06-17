@@ -66,6 +66,7 @@ async def run_agent(
     user_id: str,
     quote_id: str,
     user_message: str,
+    model: str | None = None,
 ) -> dict:
     """
     Entry point: run the full agent pipeline for a user message.
@@ -78,6 +79,7 @@ async def run_agent(
         "user_id": user_id,
         "quote_id": quote_id,
         "user_message": user_message,
+        "model": model,
     }
 
     logger.info(f"[Agent] Running pipeline for {conversation_id}")

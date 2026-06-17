@@ -2,7 +2,7 @@
 
 import json
 import re
-from src.config.llm import get_llm_client
+from src.config.llm import get_llm_client, get_gemini_client
 from src.config.settings import get_settings
 from src.config.logging import get_logger
 
@@ -52,18 +52,28 @@ def _extract_json(text: str) -> dict:
     }
 
 
-async def call_planner_llm(messages: list[dict]) -> dict:
+async def call_planner_llm(messages: list[dict], model: str | None = None) -> dict:
     """
-    Send messages to the Groq LLM and parse the structured JSON response.
+    Send messages to the selected LLM and parse the structured JSON response.
     Returns the classified state dict.
     """
     settings = get_settings()
-    client = get_llm_client()
 
-    logger.info(f"Calling LLM ({settings.LLM_MODEL}) with {len(messages)} messages")
+    if model == "gemini":
+        client = get_gemini_client()
+        model_name = settings.GEMINI_MODEL
+        logger.info(f"Routing to Gemini: calling LLM ({model_name}) with {len(messages)} messages")
+    else:
+        client = get_llm_client()
+        model_name = settings.LLM_MODEL
+        logger.info(f"Routing to Groq: calling LLM ({model_name}) with {len(messages)} messages")
+
+    for m in messages:
+        if m["role"] == "system":
+            logger.info(f"[DEBUG System Prompt] {m['content']}")
 
     response = await client.chat.completions.create(
-        model=settings.LLM_MODEL,
+        model=model_name,
         messages=messages,
         temperature=settings.LLM_TEMPERATURE,
         max_tokens=1024,

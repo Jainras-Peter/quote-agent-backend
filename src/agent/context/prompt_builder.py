@@ -9,6 +9,9 @@ def build_system_prompt(context: dict) -> str:
     Convert the context dict into the final system prompt string.
     Injects master data, tools, pending state, last action into the template.
     """
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.info(f"[DEBUG prompt_builder] last_action: {context['last_action']}")
     return get_planner_system_prompt(
         master_data=context["master_data"],
         available_tools=context["available_tools"],

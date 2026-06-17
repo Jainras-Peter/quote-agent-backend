@@ -30,7 +30,7 @@ async def planner_node(state: GraphState) -> GraphState:
 
     # Phase 3: LLM call
     llm_messages = build_llm_messages(context)
-    llm_response = await call_planner_llm(llm_messages)
+    llm_response = await call_planner_llm(llm_messages, model=state.get("model"))
     logger.info(f"[Planner] LLM classified as: {llm_response.get('type')}")
 
     # Phase 4: Resolve old pending state if follow-up resolved it

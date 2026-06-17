@@ -10,7 +10,7 @@ TOOL_REGISTRY = [
     {
         "name": "ADD_CHARGE",
         "description": "Add a charge to one or more ratecards",
-        "required_fields": ["charge_name", "amount", "leg", "ratecards"],
+        "required_fields": ["charge_name", "amount", "basis", "leg", "ratecards"],
     },
     {
         "name": "DELETE_CHARGE",
@@ -33,18 +33,81 @@ TOOL_REGISTRY = [
 MASTER_DATA = {
     "legs": [
         {
-            "name": "Ocean Freight",
-            "code": "L3",
-            "available_charges": ["Ocean Freight", "Test Charge 1", "Test Charge 2"],
+            "name": "Pickup Freight",
+            "code": "L1",
+            "available_charges": [{"Name":"Pick-UP Cartage" ,"code":"PUP"},{ "Name":"Precarriage | Inland Haulage Origin"}],
         },
         {
-            "name": "Pickup Freight",
+            "name": "Origin Locals",
             "code": "L2",
-            "available_charges": ["Pickup Freight Charge", "Test Charge 1"],
+            "available_charges": [{"Name":"FOB Charges" ,"code":"FOB"}],
+        },
+        {
+            "name": "Origin Customs",
+            "code": "L2CHA",
+            "available_charges": [],
+        },
+        {
+            "name": "Destination Locals",
+            "code": "L4",
+            "available_charges": [],
+        },
+        {
+            "name": "Destination Customs",
+            "code": "L4CHA",
+            "available_charges": [],
+        },
+        {
+            "name": "Delivery Freight",
+            "code": "L5",
+            "available_charges": [],
+        },
+        {
+            "name": "Ocean Freight",
+            "code": "L3",
+            "available_charges": [{"Name":"Ocean Freight" ,"code":"OFRT"}],
+        },
+        {
+            "name": "Custom Leg Origin",
+            "code": "L2Custom",
+            "available_charges": [],
+        },
+        {
+            "name": "Custom Leg Destination",
+            "code": "L4Custom",
+            "available_charges": [],
         },
     ],
-    "common_charges": ["Test Charge 1", "Test Charge 2"],
+    "common_charges": [],
     "currencies": ["USD", "INR", "AED", "EUR"],
+    "basis_types": [
+        "Equipment",
+        "Container",
+        "B/L",
+        "Shipping Bill",
+        "Shipment",
+        "% on Freight",
+        "% on Delivery",
+        "% on Pickup",
+        "Carton",
+        "Pallet",
+        "Vehicle",
+        "Shift",
+        "Package",
+        "Invoice",
+        "Day",
+        "Revalidation",
+        "TEU",
+        "KG",
+        "Ton",
+        "Flat",
+        "Hour",
+        "Belt",
+        "% on Freight Total",
+        "Declaration",
+        "Document",
+        "Chassis Split",
+    ],
 }
 
 

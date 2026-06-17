@@ -8,6 +8,8 @@ from src.schemas.chat import (
     ApproveResponse,
     DoneRequest,
     DoneResponse,
+    ChatHistoryResponse,
+    MessageResponse,
 )
 from src.repositories import conversations as conv_repo
 from src.repositories import messages as msg_repo
@@ -17,6 +19,51 @@ from src.config.logging import get_logger
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/agent", tags=["Agent"])
+
+
+@router.get("/chat", response_model=ChatHistoryResponse)
+async def get_chat_history(conversation_id: str) -> ChatHistoryResponse:
+    """
+    Fetch all chat messages for a conversation, oldest first.
+    If there is a pending action waiting for approval, enrich the last assistant message.
+    """
+    try:
+        logger.info(f"[ChatHistory] Fetching history for conv={conversation_id}")
+        
+        # 1. Fetch messages
+        messages = await msg_repo.get_all_messages(conversation_id)
+        
+        # 2. Map messages to MessageResponse
+        response_messages = []
+        for msg in messages:
+            response_messages.append(MessageResponse(
+                role=msg.role,
+                content=msg.content
+            ))
+            
+        # 3. Check for any pending action waiting for approval
+        last_action = await action_repo.get_last_action(conversation_id)
+        if last_action and last_action.status in ("waiting_for_approval", "pending"):
+            # Find the last assistant message
+            for msg in reversed(response_messages):
+                if msg.role == "assistant":
+                    msg.action_id = last_action.action_id
+                    msg.action = {
+                        "operation": last_action.operation,
+                        "charge_name": last_action.instruction.charge_name,
+                        "amount": last_action.instruction.amount,
+                        "basis": last_action.instruction.basis,
+                        "leg": last_action.instruction.leg,
+                        "ratecards": last_action.instruction.ratecards,
+                    }
+                    msg.approvedState = "pending"
+                    break
+                    
+        return ChatHistoryResponse(status="success", messages=response_messages)
+        
+    except Exception as e:
+        logger.error(f"[ChatHistory] Error fetching chat history: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -57,6 +104,7 @@ async def chat(request: ChatRequest) -> ChatResponse:
             user_id=request.user_id,
             quote_id=request.quote_id,
             user_message=request.message,
+            model=request.model,
         )
 
         logger.info(f"[Chat] Response status: {response.get('status')}")
@@ -126,7 +174,7 @@ async def done(request: DoneRequest) -> DoneResponse:
         logger.info(f"[Done] action={action_id} status={execute_status} conv={conversation_id}")
 
         # Update action history DB
-        status_val = "completed" if execute_status == "done" else "failed"
+        status_val = "completed" if execute_status in ("done", "completed") else "failed"
         await action_repo.update_action_status(
             action_id=action_id,
             status=status_val,
